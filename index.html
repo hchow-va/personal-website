@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>How Chow · P.Eng — Engineering Manager & Developer</title>
+  <style>
+    /* ─── Reset & Custom Properties ─────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:         #07091a;
+      --bg2:        #0d1126;
+      --bg3:        #111827;
+      --orange:     #e8631a;
+      --cyan:       #00d4ff;
+      --green:      #00ff88;
+      --text:       #e8eaf0;
+      --muted:      #8892b0;
+      --faint:      #3a4461;
+      --glow-o:     0 0 24px rgba(232,99,26,.35);
+      --glow-c:     0 0 24px rgba(0,212,255,.35);
+      --border-o:   rgba(232,99,26,.25);
+      --border-c:   rgba(0,212,255,.25);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    /* ─── NAV ────────────────────────────────────────────────── */
+    nav {
+      position: fixed; top: 0; width: 100%; z-index: 999;
+      padding: .9rem 2rem;
+      display: flex; align-items: center; justify-content: space-between;
+      background: rgba(7,9,26,.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-o);
+      transition: background .3s;
+    }
+    .nav-logo {
+      font-size: 1.15rem; font-weight: 800; letter-spacing: .08em;
+      color: var(--text);
+    }
+    .nav-logo span { color: var(--orange); }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      color: var(--muted); text-decoration: none;
+      font-size: .8rem; letter-spacing: .1em; text-transform: uppercase;
+      transition: color .25s;
+    }
+    .nav-links a:hover { color: var(--orange); }
+    @media (max-width: 640px) { .nav-links { display: none; } }
+
+    /* ─── HERO ───────────────────────────────────────────────── */
+    #hero {
+      position: relative; height: 100vh; min-height: 600px;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+    #hero-canvas { position: absolute; inset: 0; z-index: 0; }
+
+    .hero-content {
+      position: relative; z-index: 1;
+      text-align: center; padding: 2rem;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      padding: .28rem 1rem;
+      background: rgba(232,99,26,.1);
+      border: 1px solid var(--orange);
+      border-radius: 999px;
+      color: var(--orange); font-size: .72rem;
+      letter-spacing: .18em; text-transform: uppercase;
+      margin-bottom: 1.6rem;
+    }
+
+    .hero-name {
+      font-size: clamp(3.5rem, 9vw, 8rem);
+      font-weight: 900; line-height: .95; letter-spacing: -.02em;
+      margin-bottom: .6rem;
+    }
+    .hero-name .first { color: var(--text); }
+    .hero-name .last  { color: var(--orange); }
+
+    .hero-sub {
+      font-size: 1rem; color: var(--cyan); letter-spacing: .18em;
+      font-weight: 300; margin-bottom: 1.8rem;
+    }
+
+    .hero-type {
+      font-size: clamp(1rem, 2.2vw, 1.35rem);
+      color: var(--muted); min-height: 1.8rem;
+      margin-bottom: 2.8rem;
+    }
+    .typed { color: var(--cyan); font-weight: 600; }
+    .cursor {
+      display: inline-block; width: 2px; height: 1.1em;
+      background: var(--cyan); margin-left: 2px;
+      vertical-align: text-bottom;
+      animation: blink .7s infinite;
+    }
+    @keyframes blink { 0%,49%{opacity:1}50%,100%{opacity:0} }
+
+    .hero-ctas { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+
+    .btn {
+      padding: .75rem 2rem; border-radius: 5px;
+      font-weight: 600; letter-spacing: .05em;
+      text-decoration: none; transition: all .3s;
+      font-size: .95rem;
+    }
+    .btn-primary {
+      background: var(--orange); color: #fff;
+      box-shadow: 0 4px 20px rgba(232,99,26,.4);
+    }
+    .btn-primary:hover {
+      background: #ff7726; transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(232,99,26,.55);
+    }
+    .btn-outline {
+      color: var(--cyan); border: 1px solid var(--cyan);
+      background: transparent;
+    }
+    .btn-outline:hover {
+      background: rgba(0,212,255,.08); transform: translateY(-2px);
+      box-shadow: var(--glow-c);
+    }
+
+    .scroll-hint {
+      position: absolute; bottom: 2rem; left: 50%;
+      transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: .4rem;
+      color: var(--faint); font-size: .7rem; letter-spacing: .12em;
+      text-transform: uppercase; animation: bob 2s ease-in-out infinite;
+    }
+    .scroll-hint-arrow {
+      width: 18px; height: 18px;
+      border-right: 2px solid var(--faint);
+      border-bottom: 2px solid var(--faint);
+      transform: rotate(45deg);
+    }
+    @keyframes bob { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(8px)} }
+
+    /* ─── STATS BAR ──────────────────────────────────────────── */
+    #stats {
+      background: var(--bg2);
+      border-top: 1px solid var(--border-o);
+      border-bottom: 1px solid var(--border-o);
+      padding: 3rem 2rem;
+    }
+    .stats-grid {
+      max-width: 1100px; margin: 0 auto;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 1rem; text-align: center;
+    }
+    .stat-num {
+      font-size: 2.8rem; font-weight: 900; line-height: 1;
+      color: var(--orange); margin-bottom: .4rem;
+    }
+    .stat-num .suf { color: var(--cyan); font-size: 2rem; }
+    .stat-lbl {
+      font-size: .75rem; color: var(--muted);
+      letter-spacing: .1em; text-transform: uppercase;
+    }
+
+    /* ─── SECTION GLOBALS ────────────────────────────────────── */
+    section { padding: 6rem 2rem; }
+    .container { max-width: 1100px; margin: 0 auto; }
+
+    .s-label {
+      font-size: .72rem; color: var(--orange);
+      letter-spacing: .22em; text-transform: uppercase;
+      margin-bottom: .6rem;
+    }
+    .s-title {
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 800; line-height: 1.1; margin-bottom: .8rem;
+    }
+    .s-sub {
+      color: var(--muted); font-size: 1.05rem;
+      max-width: 640px; margin-bottom: 3rem;
+    }
+
+    /* ─── DUAL IDENTITY ──────────────────────────────────────── */
+    #identity { background: var(--bg2); }
+
+    .id-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;
+      margin-top: 2.5rem;
+    }
+    @media (max-width: 760px) { .id-grid { grid-template-columns: 1fr; } }
+
+    .id-card {
+      background: var(--bg3); border-radius: 14px;
+      padding: 2.5rem; position: relative; overflow: hidden;
+      border: 1px solid transparent;
+      transition: transform .3s, box-shadow .3s, border-color .3s;
+    }
+    .id-card::after {
+      content: ''; position: absolute;
+      top: 0; left: 0; right: 0; height: 3px;
+    }
+    .id-card.dev { border-color: var(--border-c); }
+    .id-card.dev::after { background: var(--cyan); }
+    .id-card.dev:hover { box-shadow: 0 20px 50px rgba(0,212,255,.12); transform: translateY(-5px); }
+
+    .id-card.mgr { border-color: var(--border-o); }
+    .id-card.mgr::after { background: var(--orange); }
+    .id-card.mgr:hover { box-shadow: 0 20px 50px rgba(232,99,26,.12); transform: translateY(-5px); }
+
+    .id-icon { font-size: 2.4rem; margin-bottom: 1rem; }
+    .id-head { font-size: 1.45rem; font-weight: 700; margin-bottom: .5rem; }
+    .id-card.dev .id-head { color: var(--cyan); }
+    .id-card.mgr .id-head { color: var(--orange); }
+    .id-desc { color: var(--muted); font-size: .92rem; margin-bottom: 1.5rem; }
+
+    .id-list { list-style: none; display: flex; flex-direction: column; gap: .55rem; }
+    .id-list li { display: flex; gap: .75rem; font-size: .88rem; color: var(--muted); }
+    .id-list li::before { content: '▸'; flex-shrink: 0; }
+    .id-card.dev .id-list li::before { color: var(--cyan); }
+    .id-card.mgr .id-list li::before { color: var(--orange); }
+
+    /* Terminal */
+    .terminal {
+      background: #050813; border: 1px solid var(--border-c);
+      border-radius: 10px; overflow: hidden;
+      font-family: 'Courier New', monospace; font-size: .83rem;
+      margin-top: 2.5rem; max-width: 580px;
+    }
+    .term-bar {
+      background: rgba(0,212,255,.04);
+      padding: .5rem 1rem;
+      display: flex; align-items: center; gap: .5rem;
+      border-bottom: 1px solid var(--border-c);
+    }
+    .td { width: 10px; height: 10px; border-radius: 50%; }
+    .term-fname { color: var(--faint); font-size: .72rem; margin-left: .5rem; }
+    .term-body { padding: 1.4rem 1.6rem; color: var(--cyan); }
+    .tl { margin-bottom: .22rem; }
+    .tp { color: var(--orange); }
+    .tc { color: var(--faint); }
+
+    /* ─── TIMELINE ───────────────────────────────────────────── */
+    #experience { background: var(--bg); }
+
+    .timeline { position: relative; margin-top: 2.5rem; }
+    .timeline::before {
+      content: ''; position: absolute;
+      left: 19px; top: 0; bottom: 0; width: 2px;
+      background: linear-gradient(to bottom,
+        var(--orange) 0%, var(--cyan) 55%, transparent 100%);
+    }
+
+    .co-block { margin-bottom: 2.8rem; padding-left: 3.5rem; position: relative; }
+
+    .co-dot {
+      position: absolute; left: 10px; top: 6px;
+      width: 20px; height: 20px; border-radius: 50%;
+      border: 3px solid var(--orange); background: var(--bg);
+      box-shadow: var(--glow-o);
+    }
+    .co-dot.cyan { border-color: var(--cyan); box-shadow: var(--glow-c); }
+
+    .co-head { display: flex; align-items: baseline; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.2rem; }
+    .co-name { font-size: 1.35rem; font-weight: 700; }
+    .co-tenure {
+      font-size: .8rem; padding: .18rem .7rem; border-radius: 999px;
+      border: 1px solid var(--border-o); color: var(--orange);
+      background: rgba(232,99,26,.07);
+    }
+    .co-tenure.cyan {
+      border-color: var(--border-c); color: var(--cyan);
+      background: rgba(0,212,255,.07);
+    }
+
+    .roles { display: flex; flex-direction: column; gap: .9rem; }
+    .role {
+      background: var(--bg3); border-radius: 8px;
+      padding: 1.1rem 1.4rem;
+      border: 1px solid rgba(255,255,255,.05);
+      transition: border-color .25s;
+    }
+    .role:hover { border-color: var(--border-o); }
+    .role-hd {
+      display: flex; justify-content: space-between;
+      align-items: center; flex-wrap: wrap; gap: .4rem;
+      margin-bottom: .7rem;
+    }
+    .role-title { font-weight: 600; font-size: .97rem; }
+    .role-date { font-size: .78rem; color: var(--faint); }
+    .role-list { list-style: none; display: flex; flex-direction: column; gap: .35rem; }
+    .role-list li {
+      font-size: .855rem; color: var(--muted);
+      padding-left: 1rem; position: relative;
+    }
+    .role-list li::before { content: '—'; position: absolute; left: 0; color: var(--orange); }
+
+    /* ─── SKILLS ─────────────────────────────────────────────── */
+    #skills { background: var(--bg2); }
+
+    .skills-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 3rem;
+      margin-top: 2.5rem;
+    }
+    @media (max-width: 760px) { .skills-grid { grid-template-columns: 1fr; } }
+
+    .sk-group-title {
+      font-size: .72rem; color: var(--orange); letter-spacing: .18em;
+      text-transform: uppercase; margin-bottom: 1.2rem;
+    }
+    .tag-cloud { display: flex; flex-wrap: wrap; gap: .6rem; margin-bottom: 2.2rem; }
+    .tag {
+      padding: .35rem .9rem; border-radius: 4px;
+      font-family: 'Courier New', monospace; font-size: .82rem;
+      background: var(--bg3); transition: all .25s;
+    }
+    .tag.tech { color: var(--cyan); border: 1px solid var(--border-c); }
+    .tag.mgmt { color: var(--orange); border: 1px solid var(--border-o); }
+    .tag:hover {
+      transform: translateY(-2px);
+    }
+    .tag.tech:hover  { background: rgba(0,212,255,.08); box-shadow: var(--glow-c); }
+    .tag.mgmt:hover  { background: rgba(232,99,26,.08); box-shadow: var(--glow-o); }
+
+    .bar-list { display: flex; flex-direction: column; gap: 1.2rem; }
+    .bar-item { display: flex; flex-direction: column; gap: .35rem; }
+    .bar-head { display: flex; justify-content: space-between; font-size: .85rem; }
+    .bar-name { color: var(--muted); }
+    .bar-lvl  { color: var(--orange); font-weight: 600; }
+    .bar-track {
+      height: 5px; background: rgba(255,255,255,.05);
+      border-radius: 3px; overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%; border-radius: 3px; width: 0;
+      background: linear-gradient(90deg, var(--orange), var(--cyan));
+      transition: width 1.6s cubic-bezier(.4,0,.2,1);
+    }
+
+    /* ─── CREDENTIALS ────────────────────────────────────────── */
+    #credentials { background: var(--bg); }
+
+    .creds-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 1.3rem; margin-top: 2.5rem;
+    }
+    .cred {
+      background: var(--bg3); border-radius: 12px;
+      padding: 2rem; text-align: center;
+      border: 1px solid var(--border-o);
+      transition: all .3s;
+    }
+    .cred:hover { transform: translateY(-4px); box-shadow: var(--glow-o); border-color: var(--orange); }
+    .cred-icon { font-size: 2.2rem; margin-bottom: .8rem; }
+    .cred-name { font-size: 1.05rem; font-weight: 700; color: var(--orange); margin-bottom: .3rem; }
+    .cred-org  { font-size: .82rem; color: var(--muted); }
+
+    /* ─── COMMUNITY ──────────────────────────────────────────── */
+    #community { background: var(--bg2); }
+    .comm-card {
+      background: var(--bg3); border-radius: 12px;
+      padding: 2rem; border: 1px solid var(--border-c);
+      display: flex; gap: 1.5rem; align-items: flex-start;
+      max-width: 640px; margin-top: 2rem;
+    }
+    .comm-icon { font-size: 2rem; flex-shrink: 0; }
+    .comm-title { font-size: 1.1rem; font-weight: 700; color: var(--cyan); margin-bottom: .5rem; }
+    .comm-list { list-style: none; }
+    .comm-list li { font-size: .87rem; color: var(--muted); margin-bottom: .3rem; }
+    .comm-list li::before { content: '· '; color: var(--cyan); }
+
+    /* ─── CONTACT ────────────────────────────────────────────── */
+    #contact { background: var(--bg); text-align: center; }
+    #contact .s-sub { margin-left: auto; margin-right: auto; }
+
+    .contact-cta-wrap {
+      display: flex; flex-direction: column; align-items: center;
+      gap: 2rem; margin-top: 2rem;
+    }
+    .contact-links { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
+    .contact-link {
+      display: flex; align-items: center; gap: .6rem;
+      padding: .7rem 1.4rem; background: var(--bg3);
+      border: 1px solid var(--border-o); border-radius: 8px;
+      color: var(--muted); text-decoration: none; font-size: .88rem;
+      transition: all .25s;
+    }
+    .contact-link:hover {
+      color: var(--orange); border-color: var(--orange); box-shadow: var(--glow-o);
+    }
+    .contact-link .ikon { font-size: 1rem; }
+
+    /* ─── FOOTER ─────────────────────────────────────────────── */
+    footer {
+      background: var(--bg); border-top: 1px solid var(--border-o);
+      padding: 1.4rem; text-align: center;
+      font-size: .75rem; color: var(--faint);
+      letter-spacing: .06em;
+    }
+
+    /* ─── REVEAL ANIMATIONS ──────────────────────────────────── */
+    .rev {
+      opacity: 0; transform: translateY(28px);
+      transition: opacity .7s ease, transform .7s ease;
+    }
+    .rev.in { opacity: 1; transform: none; }
+
+    .stag > * {
+      opacity: 0; transform: translateY(18px);
+      transition: opacity .5s ease, transform .5s ease;
+    }
+    .stag.in > *:nth-child(1){ opacity:1;transform:none;transition-delay:.00s }
+    .stag.in > *:nth-child(2){ opacity:1;transform:none;transition-delay:.08s }
+    .stag.in > *:nth-child(3){ opacity:1;transform:none;transition-delay:.16s }
+    .stag.in > *:nth-child(4){ opacity:1;transform:none;transition-delay:.24s }
+    .stag.in > *:nth-child(5){ opacity:1;transform:none;transition-delay:.32s }
+    .stag.in > *:nth-child(6){ opacity:1;transform:none;transition-delay:.40s }
+
+    /* Glow pulse on section labels */
+    .s-label { display: inline-block; }
+  </style>
+</head>
+<body>
+
+<!-- ── NAV ────────────────────────────────────────────────────────── -->
+<nav>
+  <div class="nav-logo">HOW<span>.</span>CHOW</div>
+  <ul class="nav-links">
+    <li><a href="#identity">About</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#credentials">Credentials</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- ── HERO ───────────────────────────────────────────────────────── -->
+<section id="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-content">
+    <div class="hero-badge">Saskatoon, SK &nbsp;·&nbsp; P.Eng &nbsp;·&nbsp; CSM</div>
+    <h1 class="hero-name">
+      <span class="first">HOW&nbsp;</span><span class="last">CHOW</span>
+    </h1>
+    <div class="hero-sub">P.Eng &nbsp;·&nbsp; 20+ Years in Tech</div>
+    <div class="hero-type">
+      <span class="typed" id="typed"></span><span class="cursor"></span>
+    </div>
+    <div class="hero-ctas">
+      <a href="#experience" class="btn btn-primary">View My Work</a>
+      <a href="#contact"    class="btn btn-outline">Get In Touch</a>
+    </div>
+  </div>
+  <div class="scroll-hint">
+    <span>Scroll</span>
+    <div class="scroll-hint-arrow"></div>
+  </div>
+</section>
+
+<!-- ── STATS ──────────────────────────────────────────────────────── -->
+<div id="stats">
+  <div class="stats-grid stag">
+    <div>
+      <div class="stat-num"><span class="count" data-target="20">0</span><span class="suf">+</span></div>
+      <div class="stat-lbl">Years Experience</div>
+    </div>
+    <div>
+      <div class="stat-num"><span class="count" data-target="14">0</span></div>
+      <div class="stat-lbl">Engineers Led</div>
+    </div>
+    <div>
+      <div class="stat-num"><span class="count" data-target="3">0</span></div>
+      <div class="stat-lbl">Product Teams</div>
+    </div>
+    <div>
+      <div class="stat-num"><span class="count" data-target="10">0</span><span class="suf">+</span></div>
+      <div class="stat-lbl">Engineers Mentored</div>
+    </div>
+    <div>
+      <div class="stat-num"><span class="count" data-target="50">0</span><span class="suf">%</span></div>
+      <div class="stat-lbl">SMS Cost Reduction</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── DUAL IDENTITY ──────────────────────────────────────────────── -->
+<section id="identity">
+  <div class="container">
+    <div class="s-label">Who I Am</div>
+    <h2 class="s-title">Dual-Mode Engineer</h2>
+    <p class="s-sub">
+      20+ years building things at every layer — from silicon-level FPGA logic to cloud-native SaaS microservices to high-performing engineering teams. I live at the intersection of deep technical craft and people leadership.
+    </p>
+
+    <div class="id-grid stag">
+      <div class="id-card dev">
+        <div class="id-icon">⚡</div>
+        <div class="id-head">Developer Mode</div>
+        <p class="id-desc">From bare-metal FPGA to GCP microservices — I've shipped production code at every abstraction layer.</p>
+        <ul class="id-list">
+          <li>Go, Python, TypeScript — production SaaS microservices</li>
+          <li>FPGA design (Verilog) — DSP logic, QAM modulators, packet parsers</li>
+          <li>A2P 10DLC compliance cutting SMS costs by 50%</li>
+          <li>GCP cloud-native architecture with Temporal workflows</li>
+          <li>Automated test frameworks with Robot Framework + Jenkins</li>
+          <li>RFC authoring &amp; post-mortem leadership</li>
+        </ul>
+      </div>
+      <div class="id-card mgr">
+        <div class="id-icon">🎯</div>
+        <div class="id-head">Manager Mode</div>
+        <p class="id-desc">Leading 14 engineers across 3 product teams — shipping software and growing careers simultaneously.</p>
+        <ul class="id-list">
+          <li>Rebuilt team from 1 → 3 developers through targeted hiring</li>
+          <li>Org-wide hiring from intern to senior developer</li>
+          <li>Post-incident reviews &amp; continuous improvement culture</li>
+          <li>AI tooling champion — Cursor, ChatGPT adoption</li>
+          <li>Revitalized company-wide tech demo knowledge-sharing program</li>
+          <li>Exploring AI-driven automated bug remediation workflows</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Terminal Easter Egg -->
+    <div class="terminal rev">
+      <div class="term-bar">
+        <div class="td" style="background:#ff5f57"></div>
+        <div class="td" style="background:#febc2e"></div>
+        <div class="td" style="background:#28c840"></div>
+        <span class="term-fname">how_chow.sh</span>
+      </div>
+      <div class="term-body">
+        <div class="tl"><span class="tp">$ </span>whoami</div>
+        <div class="tl">how_chow &mdash; engineering_manager &amp;&amp; senior_developer</div>
+        <div class="tl">&nbsp;</div>
+        <div class="tl"><span class="tp">$ </span>cat career.txt | wc -l</div>
+        <div class="tl">20+ years &nbsp;<span class="tc"># and counting</span></div>
+        <div class="tl">&nbsp;</div>
+        <div class="tl"><span class="tp">$ </span>echo $STACK</div>
+        <div class="tl">go &nbsp;python &nbsp;typescript &nbsp;angular &nbsp;gcp &nbsp;verilog &nbsp;temporal</div>
+        <div class="tl">&nbsp;</div>
+        <div class="tl"><span class="tp">$ </span>echo $SUPERPOWER</div>
+        <div class="tl" style="color:var(--green)">"bridging deep technical knowledge with people leadership"</div>
+        <div class="tl">&nbsp;</div>
+        <div class="tl"><span class="tp">$ </span><span class="cursor"></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── EXPERIENCE ─────────────────────────────────────────────────── -->
+<section id="experience">
+  <div class="container">
+    <div class="s-label">Career</div>
+    <h2 class="s-title">Experience</h2>
+    <p class="s-sub">Two companies. 20+ years. A journey from the production floor to FPGA labs to cloud SaaS to engineering leadership.</p>
+
+    <div class="timeline">
+
+      <!-- Vendasta -->
+      <div class="co-block rev">
+        <div class="co-dot"></div>
+        <div class="co-head">
+          <span class="co-name">Vendasta</span>
+          <span class="co-tenure">Jun 2019 – Present &nbsp;·&nbsp; 6 yrs 10 mos</span>
+        </div>
+        <div class="roles stag">
+
+          <div class="role">
+            <div class="role-hd">
+              <span class="role-title">Engineering Manager</span>
+              <span class="role-date">Aug 2025 – Present</span>
+            </div>
+            <ul class="role-list">
+              <li>Lead 14 engineers across 3 product teams — coaching, career development &amp; performance management</li>
+              <li>Rebuilt understaffed team from 1 → 3 developers through targeted hiring</li>
+              <li>Contributed to org-wide hiring from intern to senior level, supporting new EMs building their teams</li>
+              <li>Revitalized the company-wide tech demo program as a cross-team knowledge-sharing initiative</li>
+              <li>Leading early-stage exploration of AI-driven automated bug remediation to reclaim developer capacity</li>
+              <li>Champion of AI developer tools (Cursor, ChatGPT) to improve productivity and engineering throughput</li>
+              <li>Drive engineering excellence through post-incident reviews and continuous improvement practices</li>
+            </ul>
+          </div>
+
+          <div class="role">
+            <div class="role-hd">
+              <span class="role-title">Software Developer III</span>
+              <span class="role-date">Jul 2022 – Aug 2025</span>
+            </div>
+            <ul class="role-list">
+              <li>Domain expert in SMS microservices; A2P 10DLC compliance reduced SMS costs by up to 50%</li>
+              <li>Delivered Broadly 2.0 phone-number-sync MVP — migrated customers while retaining AI features</li>
+              <li>Led cross-channel file sharing (SMS, email, chat) and expanded CRM integrations</li>
+              <li>Authored RFCs and led post-mortems with actionable remediation plans</li>
+              <li>Mentored 10+ interns and engineers, supporting P.Eng. licensure pathways</li>
+              <li>Active SMS Community of Practice contributor; hackathon innovations including SMS Admin View &amp; PLG triggers</li>
+            </ul>
+          </div>
+
+          <div class="role">
+            <div class="role-hd">
+              <span class="role-title">Software Developer II</span>
+              <span class="role-date">Aug 2020 – Jul 2022</span>
+            </div>
+            <ul class="role-list">
+              <li>Scaled Reputation Management and Customer Voice features for customer review engagement</li>
+              <li>Transitioned to Inbox team — helped build the foundation of Vendasta's cross-channel conversation platform</li>
+              <li>Mentored interns and junior developers in SaaS development and debugging best practices</li>
+            </ul>
+          </div>
+
+          <div class="role">
+            <div class="role-hd">
+              <span class="role-title">Software Developer I</span>
+              <span class="role-date">Jun 2019 – Aug 2020</span>
+            </div>
+            <ul class="role-list">
+              <li>Contributed to Reputation Management and Customer Voice — foundational SaaS products for customer reviews</li>
+              <li>Delivered core features improving review-requesting workflows</li>
+              <li>Built expertise in Go, Python, Angular, and cloud-based development in an agile environment</li>
+            </ul>
+          </div>
+        </div>
+      </div><!-- /Vendasta -->
+
+      <!-- Vecima -->
+      <div class="co-block rev">
+        <div class="co-dot cyan"></div>
+        <div class="co-head">
+          <span class="co-name">Vecima Networks</span>
+          <span class="co-tenure cyan">Apr 2004 – Apr 2019 &nbsp;·&nbsp; 15 yrs</span>
+        </div>
+        <div class="roles stag">
+
+          <div class="role">
+            <div class="role-hd">
+              <span class="role-title">FPGA Engineer</span>
+              <span class="role-date">Jan 2006 – Apr 2019</span>
+            </div>
+            <ul class="role-list">
+              <li>Designed DSP logic and packet-processing systems for the analog-to-digital cable TV transition</li>
+              <li>SRRC filters, mixers, channelizers, and packet parsers on Xilinx and Altera devices</li>
+              <li>Exceeded bit-error and SNR performance targets across multiple product generations</li>
+              <li>Delivered QAM modulators and transcryptors for hospitality, VoD, and digital cable markets</li>
+              <li>Improved FPGA resource utilization — boosted yields on CableVista, Terrace QAM, HyperQAM, MARV</li>
+            </ul>
+          </div>
+
+          <div class="role">
+            <div class="role-hd">
+              <span class="role-title">Software Engineer in Test</span>
+              <span class="role-date">Mar 2015 – Jan 2018</span>
+            </div>
+            <ul class="role-list">
+              <li>Built Python/Robot Framework test suites and virtual controller for nightly hardware verification (DAA systems)</li>
+              <li>Automated OpenStack deployments with Bash, Python, and Jenkins to accelerate testing cycles</li>
+              <li>Developed Python vehicle simulator for Fleetlynx, generating telemetry to test the fleet-management platform</li>
+            </ul>
+          </div>
+
+          <div class="role">
+            <div class="role-hd">
+              <span class="role-title">Product Transition &amp; Earlier Roles</span>
+              <span class="role-date">Apr 2004 – Jan 2006</span>
+            </div>
+            <ul class="role-list">
+              <li>Bridged R&amp;D and production for launch of MPEG-to-RF converters (MARV)</li>
+              <li>Set up production lines, documented procedures, trained manufacturing staff</li>
+              <li>Hands-on assembly, test, and repair of SD4040 RF upconverter modules for cable infrastructure</li>
+            </ul>
+          </div>
+
+        </div>
+      </div><!-- /Vecima -->
+
+    </div><!-- /timeline -->
+  </div>
+</section>
+
+<!-- ── SKILLS ─────────────────────────────────────────────────────── -->
+<section id="skills">
+  <div class="container">
+    <div class="s-label">Toolkit</div>
+    <h2 class="s-title">Skills &amp; Technologies</h2>
+    <p class="s-sub">A stack built across 20+ years — from bare-metal silicon to cloud microservices to leadership frameworks.</p>
+
+    <div class="skills-grid">
+      <div class="rev">
+        <div class="sk-group-title">// Tech Stack</div>
+        <div class="tag-cloud">
+          <span class="tag tech">Go</span>
+          <span class="tag tech">Python</span>
+          <span class="tag tech">TypeScript</span>
+          <span class="tag tech">Angular</span>
+          <span class="tag tech">GCP</span>
+          <span class="tag tech">Temporal</span>
+          <span class="tag tech">Jenkins</span>
+          <span class="tag tech">Verilog</span>
+          <span class="tag tech">Robot Framework</span>
+          <span class="tag tech">Bash</span>
+          <span class="tag tech">OpenStack</span>
+          <span class="tag tech">Xilinx / Altera</span>
+        </div>
+
+        <div class="sk-group-title">// Management &amp; Process</div>
+        <div class="tag-cloud">
+          <span class="tag mgmt">Engineering Management</span>
+          <span class="tag mgmt">Team Building &amp; Hiring</span>
+          <span class="tag mgmt">Agile / Scrum</span>
+          <span class="tag mgmt">Post-Incident Reviews</span>
+          <span class="tag mgmt">RFC Authoring</span>
+          <span class="tag mgmt">AI Developer Tooling</span>
+          <span class="tag mgmt">Career Coaching</span>
+        </div>
+      </div>
+
+      <div class="rev">
+        <div class="sk-group-title">// Proficiency</div>
+        <div class="bar-list" id="bar-list">
+          <div class="bar-item">
+            <div class="bar-head"><span class="bar-name">Engineering Leadership</span><span class="bar-lvl">Expert</span></div>
+            <div class="bar-track"><div class="bar-fill" data-w="92"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-head"><span class="bar-name">Go / Backend Services</span><span class="bar-lvl">Expert</span></div>
+            <div class="bar-track"><div class="bar-fill" data-w="90"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-head"><span class="bar-name">FPGA / Verilog</span><span class="bar-lvl">Expert</span></div>
+            <div class="bar-track"><div class="bar-fill" data-w="88"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-head"><span class="bar-name">Python / Automation</span><span class="bar-lvl">Advanced</span></div>
+            <div class="bar-track"><div class="bar-fill" data-w="85"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-head"><span class="bar-name">Cloud Architecture (GCP)</span><span class="bar-lvl">Advanced</span></div>
+            <div class="bar-track"><div class="bar-fill" data-w="82"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-head"><span class="bar-name">TypeScript / Angular</span><span class="bar-lvl">Advanced</span></div>
+            <div class="bar-track"><div class="bar-fill" data-w="78"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-head"><span class="bar-name">Hiring &amp; Team Coaching</span><span class="bar-lvl">Expert</span></div>
+            <div class="bar-track"><div class="bar-fill" data-w="93"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CREDENTIALS ────────────────────────────────────────────────── -->
+<section id="credentials">
+  <div class="container">
+    <div class="s-label">Credentials</div>
+    <h2 class="s-title">Education &amp; Certifications</h2>
+    <div class="creds-grid stag">
+      <div class="cred">
+        <div class="cred-icon">🏆</div>
+        <div class="cred-name">P.Eng</div>
+        <div class="cred-org">Professional Engineers &amp; Geoscientists of Saskatchewan (APEGS)</div>
+      </div>
+      <div class="cred">
+        <div class="cred-icon">🔄</div>
+        <div class="cred-name">CSM</div>
+        <div class="cred-org">Certified ScrumMaster — Scrum Alliance</div>
+      </div>
+      <div class="cred">
+        <div class="cred-icon">🎓</div>
+        <div class="cred-name">B.Sc. Electrical Engineering</div>
+        <div class="cred-org">University of Saskatchewan &nbsp;·&nbsp; Class of 2003</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── COMMUNITY ──────────────────────────────────────────────────── -->
+<section id="community">
+  <div class="container">
+    <div class="s-label">Community</div>
+    <h2 class="s-title">Giving Back</h2>
+    <div class="comm-card rev">
+      <div class="comm-icon">🤝</div>
+      <div>
+        <div class="comm-title">HCLS Board</div>
+        <ul class="comm-list">
+          <li>Member at Large &nbsp;·&nbsp; Sep 2024 – Present</li>
+          <li>Coordinator &nbsp;·&nbsp; Sep 2022 – Sep 2024</li>
+          <li>Member at Large &nbsp;·&nbsp; 2021 – 2022</li>
+          <li>Parent Council Member &nbsp;·&nbsp; 2019 – 2021</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CONTACT ────────────────────────────────────────────────────── -->
+<section id="contact">
+  <div class="container">
+    <div class="s-label">Let's Connect</div>
+    <h2 class="s-title">Get In Touch</h2>
+    <p class="s-sub">
+      Whether you're hiring an engineering leader, looking for a technical collaborator, or just want to talk shop — I'm always up for a good conversation.
+    </p>
+    <div class="contact-cta-wrap">
+      <div class="contact-links">
+        <a href="mailto:how.chow@gmail.com" class="contact-link">
+          <span class="ikon">✉</span>
+          <span>how.chow@gmail.com</span>
+        </a>
+        <a href="https://linkedin.com/in/how-chow-p-eng" class="contact-link" target="_blank" rel="noopener">
+          <span class="ikon" style="font-style:normal;font-weight:700;color:var(--cyan)">in</span>
+          <span>LinkedIn</span>
+        </a>
+        <a href="#" class="contact-link" style="cursor:default; pointer-events:none;">
+          <span class="ikon">📍</span>
+          <span>Saskatoon, SK</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ─────────────────────────────────────────────────────── -->
+<footer>
+  How Chow &nbsp;·&nbsp; P.Eng &nbsp;·&nbsp; Engineering Manager &nbsp;·&nbsp; Saskatoon, SK
+</footer>
+
+<!-- ── SCRIPTS ────────────────────────────────────────────────────── -->
+<script>
+// ─── Particle Network Canvas ───────────────────────────────────────
+const canvas = document.getElementById('hero-canvas');
+const ctx    = canvas.getContext('2d');
+let pts = [];
+
+function resize() {
+  canvas.width  = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+
+function makePoint() {
+  return {
+    x:  Math.random() * canvas.width,
+    y:  Math.random() * canvas.height,
+    vx: (Math.random() - .5) * .55,
+    vy: (Math.random() - .5) * .55,
+    r:  Math.random() * 1.8 + .5,
+    hue: Math.random() > .5 ? 'orange' : 'cyan',
+  };
+}
+
+function initPts() {
+  const n = Math.min(Math.floor(canvas.width * canvas.height / 14000), 100);
+  pts = Array.from({length: n}, makePoint);
+}
+
+function hexAlpha(hex, a) {
+  return hex + Math.round(a * 255).toString(16).padStart(2,'0');
+}
+
+const COLOR = { orange: '#e8631a', cyan: '#00d4ff' };
+
+function drawFrame() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // connections
+  for (let i = 0; i < pts.length; i++) {
+    for (let j = i+1; j < pts.length; j++) {
+      const dx = pts[i].x - pts[j].x;
+      const dy = pts[i].y - pts[j].y;
+      const d  = Math.sqrt(dx*dx + dy*dy);
+      if (d < 160) {
+        ctx.beginPath();
+        ctx.moveTo(pts[i].x, pts[i].y);
+        ctx.lineTo(pts[j].x, pts[j].y);
+        ctx.strokeStyle = `rgba(232,99,26,${(1 - d/160) * .12})`;
+        ctx.lineWidth = .6;
+        ctx.stroke();
+      }
+    }
+  }
+
+  // dots
+  pts.forEach(p => {
+    p.x += p.vx;
+    p.y += p.vy;
+    if (p.x < 0) p.x = canvas.width;
+    if (p.x > canvas.width) p.x = 0;
+    if (p.y < 0) p.y = canvas.height;
+    if (p.y > canvas.height) p.y = 0;
+
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+    ctx.fillStyle = hexAlpha(COLOR[p.hue], .45);
+    ctx.fill();
+  });
+
+  requestAnimationFrame(drawFrame);
+}
+
+resize();
+initPts();
+drawFrame();
+window.addEventListener('resize', () => { resize(); initPts(); });
+
+// Mouse parallax tilt on hero content
+const heroContent = document.querySelector('.hero-content');
+document.getElementById('hero').addEventListener('mousemove', e => {
+  const cx = window.innerWidth  / 2;
+  const cy = window.innerHeight / 2;
+  const dx = (e.clientX - cx) / cx;
+  const dy = (e.clientY - cy) / cy;
+  heroContent.style.transform = `translate(${dx * 8}px, ${dy * 6}px)`;
+});
+document.getElementById('hero').addEventListener('mouseleave', () => {
+  heroContent.style.transform = '';
+});
+
+// ─── Typewriter ────────────────────────────────────────────────────
+const phrases = [
+  'Engineering Manager',
+  'Senior Software Developer',
+  'Team Builder & Mentor',
+  'AI Tooling Champion',
+  'P.Eng · 20+ Years',
+];
+let pi = 0, ci = 0, del = false;
+const tel = document.getElementById('typed');
+
+function tick() {
+  const cur = phrases[pi];
+  tel.textContent = del ? cur.slice(0, --ci) : cur.slice(0, ++ci);
+  if (!del && ci === cur.length) { del = true; setTimeout(tick, 2200); return; }
+  if (del && ci === 0)           { del = false; pi = (pi+1) % phrases.length; }
+  setTimeout(tick, del ? 38 : 75);
+}
+tick();
+
+// ─── Intersection Observer — reveal ───────────────────────────────
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
+}, { threshold: .12 });
+
+document.querySelectorAll('.rev, .stag').forEach(el => io.observe(el));
+
+// ─── Counter animation ─────────────────────────────────────────────
+const counterIO = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    e.target.querySelectorAll('.count[data-target]').forEach(el => {
+      const target = +el.dataset.target;
+      let n = 0, step = target / 45;
+      const t = setInterval(() => {
+        n = Math.min(n + step, target);
+        el.textContent = Math.floor(n);
+        if (n >= target) clearInterval(t);
+      }, 38);
+    });
+    counterIO.unobserve(e.target);
+  });
+}, { threshold: .5 });
+
+counterIO.observe(document.getElementById('stats'));
+
+// ─── Skill bars ────────────────────────────────────────────────────
+const barIO = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    e.target.querySelectorAll('.bar-fill[data-w]').forEach(f => {
+      f.style.width = f.dataset.w + '%';
+    });
+    barIO.unobserve(e.target);
+  });
+}, { threshold: .25 });
+
+const barList = document.getElementById('bar-list');
+if (barList) barIO.observe(barList);
+</script>
+</body>
+</html>
