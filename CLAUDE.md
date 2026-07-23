@@ -2,6 +2,16 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Preferences
+
+- Across all personal projects, never commit code changes directly to the default branch. Create a focused branch, commit the scoped changes there, push it, and open a pull request before merging.
+- Opening a pull request does not authorize merging it. Never merge a pull request unless How explicitly instructs you to merge that specific PR.
+- Follow the established personal-project branch convention: `feat/<kebab-case-description>`, `fix/<kebab-case-description>`, `docs/<kebab-case-description>`, or the equivalent Conventional Commit type appropriate to the work.
+- Use Conventional Commit messages: `<type>(optional-scope): <concise imperative summary>`, typically `feat`, `fix`, `docs`, `chore`, `refactor`, or `test`.
+- Format pull requests like the recent Claude Code PRs across the personal repositories: a Conventional Commit-style title when practical; a structured Markdown body with `## Summary`, the key changes or technical details, and `## Testing` or `## Test Plan`; add impact, known issues, deployment notes, or validation details when relevant. Keep attribution accurate to the tool that actually created the PR.
+- Before publishing, inspect recent commits and pull requests in the current and related personal repositories and follow their established tone. If the convention cannot be determined, ask first.
+- Keep unrelated working-tree changes out of the branch, commit, and pull request.
+
 ## Project Overview
 
 This is a **single-page portfolio website** for How Chow (P.Eng, Engineering Manager & Developer). The entire site is built in a single HTML file with embedded CSS and JavaScript — no build tools, frameworks, or external dependencies required.
